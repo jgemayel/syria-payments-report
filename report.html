@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syria Cross-Border Payment Architecture: Flow Analysis & Solution Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@300;400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ft-pink: #FFF1E5;
+    --ft-dark: #33302E;
+    --ft-black: #1A1817;
+    --ft-claret: #990F3D;
+    --ft-oxford: #0D7680;
+    --ft-teal: #0D7680;
+    --ft-teal-light: #E3F0F0;
+    --ft-wheat: #F2DFCE;
+    --ft-sky: #CCE6FF;
+    --ft-wasabi: #96CC28;
+    --ft-mandarin: #FF8833;
+    --ft-crimson: #CC0000;
+    --ft-candy: #FF7FAA;
+    --ft-lemon: #F5C518;
+    --ft-jade: #00994D;
+    --ft-grey-light: #F2E5DA;
+    --ft-grey-mid: #CCC1B7;
+    --ft-grey: #999189;
+    --ft-rule: #CCC1B7;
+    --ft-link: #0D7680;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ft-pink);
+    color: var(--ft-dark);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .top-bar {
+    background: var(--ft-black);
+    padding: 8px 0;
+    text-align: center;
+  }
+  .top-bar span {
+    color: var(--ft-pink);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .masthead {
+    border-bottom: 1px solid var(--ft-rule);
+    padding: 20px 0 16px;
+    text-align: center;
+  }
+  .masthead-brand {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ft-claret);
+    margin-bottom: 4px;
+  }
+  .masthead-subtitle {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 11px;
+    color: var(--ft-grey);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .container {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .container-wide {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .article-header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--ft-rule);
+    margin-bottom: 36px;
+  }
+  .article-topic {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ft-claret);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
+  }
+  .article-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ft-black);
+    margin-bottom: 16px;
+    max-width: 680px;
+  }
+  .article-standfirst {
+    font-family: 'Source Serif 4', serif;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--ft-dark);
+    font-style: italic;
+    max-width: 620px;
+    margin-bottom: 20px;
+  }
+  .article-meta {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    color: var(--ft-grey);
+  }
+  .article-meta strong {
+    color: var(--ft-dark);
+    font-weight: 600;
+  }
+
+  .article-body p {
+    margin-bottom: 20px;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  .section-number {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ft-claret);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ft-black);
+    margin-bottom: 8px;
+    line-height: 1.25;
+  }
+  h2 + .section-subtitle {
+    font-family: 'Source Serif 4', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--ft-grey);
+    margin-bottom: 24px;
+  }
+  h3 {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ft-dark);
+    margin-top: 32px;
+    margin-bottom: 12px;
+  }
+
+  .section-divider {
+    border: none;
+    border-top: 4px solid var(--ft-black);
+    margin: 48px 0 36px;
+    width: 60px;
+  }
+  .section-divider-full {
+    border: none;
+    border-top: 1px solid var(--ft-rule);
+    margin: 48px 0 36px;
+  }
+
+  .callout-box {
+    background: var(--ft-wheat);
+    border-left: 4px solid var(--ft-claret);
+    padding: 24px 28px;
+    margin: 32px 0;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .callout-box .callout-label {
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ft-claret);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .hypothesis-box {
+    background: white;
+    border: 1px solid var(--ft-rule);
+    border-top: 3px solid var(--ft-oxford);
+    padding: 28px;
+    margin: 32px 0;
+  }
+  .hypothesis-box .hyp-label {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ft-oxford);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .hypothesis-box p {
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .hypothesis-box p:last-child { margin-bottom: 0; }
+
+  .stat-row {
+    display: flex;
+    gap: 20px;
+    margin: 32px 0;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    flex: 1;
+    min-width: 140px;
+    background: white;
+    border-top: 3px solid var(--ft-claret);
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-card .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--ft-claret);
+    line-height: 1.1;
+  }
+  .stat-card .stat-label {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ft-grey);
+    margin-top: 6px;
+  }
+  .stat-card .stat-note {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    color: var(--ft-grey);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .flow-table-wrap {
+    margin: 36px 0;
+    overflow-x: auto;
+  }
+  table.flow-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+  }
+  table.flow-table thead th {
+    background: var(--ft-black);
+    color: var(--ft-pink);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 11px;
+    padding: 12px 14px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  table.flow-table tbody td {
+    padding: 14px;
+    border-bottom: 1px solid var(--ft-rule);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  table.flow-table tbody tr:hover {
+    background: var(--ft-grey-light);
+  }
+  .flow-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .flow-tag.outbound { background: #FDDEDE; color: #A00; }
+  .flow-tag.inbound { background: #D4EDDA; color: #155724; }
+  .flow-tag.domestic { background: var(--ft-sky); color: #0A4D7A; }
+
+  .priority-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .priority-dot.critical { background: var(--ft-crimson); }
+  .priority-dot.high { background: var(--ft-mandarin); }
+  .priority-dot.medium { background: var(--ft-lemon); }
+  .priority-dot.low { background: var(--ft-jade); }
+
+  .size-bar {
+    display: inline-block;
+    height: 8px;
+    background: var(--ft-oxford);
+    border-radius: 1px;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
+  .heatmap-wrap {
+    margin: 36px 0;
+    overflow-x: auto;
+  }
+  table.heatmap {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+  }
+  table.heatmap thead th {
+    background: var(--ft-dark);
+    color: var(--ft-pink);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 10px 8px;
+    text-align: center;
+    white-space: nowrap;
+    min-width: 80px;
+  }
+  table.heatmap thead th:first-child {
+    text-align: left;
+    min-width: 180px;
+  }
+  table.heatmap tbody td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--ft-rule);
+    font-weight: 500;
+  }
+  table.heatmap tbody td:first-child {
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    background: var(--ft-grey-light);
+  }
+  .heat-full {
+    background: var(--ft-oxford);
+    color: white;
+    font-weight: 700;
+  }
+  .heat-partial {
+    background: var(--ft-teal-light);
+    color: var(--ft-oxford);
+    font-weight: 600;
+  }
+  .heat-indirect {
+    background: #F5F0EB;
+    color: var(--ft-grey);
+  }
+  .heat-none {
+    background: white;
+    color: #DDD;
+  }
+
+  .timeline {
+    position: relative;
+    margin: 36px 0;
+    padding-left: 36px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--ft-rule);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -30px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--ft-claret);
+    background: var(--ft-pink);
+  }
+  .timeline-item .tl-period {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ft-claret);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .timeline-item .tl-title {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ft-dark);
+    margin-bottom: 4px;
+  }
+  .timeline-item .tl-desc {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    color: var(--ft-grey);
+    line-height: 1.5;
+  }
+  .timeline-item .tl-benchmark {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    color: var(--ft-oxford);
+    line-height: 1.5;
+    margin-top: 8px;
+    padding: 10px 14px;
+    background: var(--ft-teal-light);
+    border-left: 3px solid var(--ft-oxford);
+  }
+  .timeline-item .tl-benchmark strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+
+  .risk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 28px 0;
+  }
+  .risk-card {
+    background: white;
+    border: 1px solid var(--ft-rule);
+    padding: 20px;
+  }
+  .risk-card .risk-label {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .risk-card .risk-label.high-risk { color: var(--ft-crimson); }
+  .risk-card .risk-label.med-risk { color: var(--ft-mandarin); }
+  .risk-card p {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ft-dark);
+  }
+
+  /* Estimate methodology box */
+  .method-box {
+    background: white;
+    border: 1px solid var(--ft-rule);
+    padding: 24px 28px;
+    margin: 32px 0;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .method-box .method-label {
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ft-dark);
+    margin-bottom: 12px;
+    display: block;
+    border-bottom: 1px solid var(--ft-rule);
+    padding-bottom: 8px;
+  }
+  .method-box .method-row {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F0EBE5;
+  }
+  .method-box .method-row:last-child { border-bottom: none; }
+  .method-box .method-flow {
+    font-weight: 600;
+    min-width: 160px;
+    color: var(--ft-dark);
+  }
+  .method-box .method-basis {
+    color: var(--ft-grey);
+    flex: 1;
+  }
+  .method-box .method-basis em {
+    color: var(--ft-dark);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* Sources */
+  .sources-section {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--ft-rule);
+  }
+  .sources-section h3 {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ft-grey);
+    margin-bottom: 16px;
+    margin-top: 0;
+  }
+  .sources-section ol {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    color: var(--ft-grey);
+    line-height: 1.7;
+    padding-left: 20px;
+  }
+  .sources-section ol li {
+    margin-bottom: 4px;
+  }
+
+  .report-footer {
+    border-top: 4px solid var(--ft-black);
+    margin-top: 60px;
+    padding: 28px 0 60px;
+  }
+  .report-footer p {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    color: var(--ft-grey);
+    line-height: 1.6;
+  }
+
+  .ft-bold { font-weight: 700; color: var(--ft-black); }
+  .ft-highlight { background: var(--ft-lemon); padding: 1px 4px; }
+  .ft-claret { color: var(--ft-claret); font-weight: 600; }
+
+  /* Phase badges on heatmap */
+  .phase-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+  .phase-badge.active { background: var(--ft-claret); color: white; }
+  .phase-badge.not-sequenced { background: var(--ft-grey-light); color: var(--ft-grey); }
+
+  table.heatmap thead th .th-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Flow diagram */
+  .flow-diagram {
+    margin: 40px 0;
+    background: white;
+    border: 1px solid var(--ft-rule);
+    padding: 32px 24px;
+  }
+  .flow-diagram-title {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ft-dark);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .flow-columns {
+    display: flex;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .flow-col {
+    flex: 1;
+  }
+  .flow-col-header {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .flow-col-header.inbound-h { background: #D4EDDA; color: #155724; }
+  .flow-col-header.center-h { background: var(--ft-dark); color: var(--ft-pink); }
+  .flow-col-header.outbound-h { background: #FDDEDE; color: #A00; }
+  .flow-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .flow-bar-label {
+    min-width: 120px;
+    font-weight: 500;
+    color: var(--ft-dark);
+    text-align: right;
+  }
+  .flow-bar-label.left-align { text-align: left; }
+  .flow-bar-fill {
+    height: 24px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    white-space: nowrap;
+  }
+  .flow-bar-fill.inbound-fill { background: var(--ft-jade); }
+  .flow-bar-fill.outbound-fill { background: var(--ft-crimson); }
+  .flow-bar-fill.bypass-fill { background: var(--ft-grey-mid); }
+  .flow-bar-note {
+    font-size: 11px;
+    color: var(--ft-grey);
+    font-style: italic;
+  }
+  .flow-center-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+  }
+  .flow-center-box {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ft-dark);
+    padding: 20px 8px;
+    border: 2px solid var(--ft-dark);
+    text-align: center;
+    letter-spacing: 2px;
+  }
+
+  /* Iraq vs Syria comparison */
+  .compare-table-wrap { margin: 32px 0; overflow-x: auto; }
+  table.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+  }
+  table.compare-table thead th {
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: left;
+    border-bottom: 2px solid var(--ft-dark);
+  }
+  table.compare-table thead th:first-child { background: transparent; color: var(--ft-grey); width: 22%; }
+  table.compare-table thead th:nth-child(2) { background: #FDDEDE; color: #A00; }
+  table.compare-table thead th:nth-child(3) { background: #D4EDDA; color: #155724; }
+  table.compare-table tbody td {
+    padding: 14px 16px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--ft-rule);
+    line-height: 1.5;
+  }
+  table.compare-table tbody td:first-child {
+    font-weight: 600;
+    color: var(--ft-dark);
+    background: var(--ft-grey-light);
+  }
+
+  /* Architecture diagram */
+  .arch-diagram {
+    margin: 36px 0;
+    background: white;
+    border: 1px solid var(--ft-rule);
+    padding: 32px 24px;
+  }
+  .arch-title {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ft-dark);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .arch-layers {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .arch-layer {
+    display: flex;
+    align-items: stretch;
+    min-height: 56px;
+  }
+  .arch-layer-label {
+    min-width: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 16px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ft-grey);
+  }
+  .arch-layer-content {
+    flex: 1;
+    display: flex;
+    gap: 8px;
+    padding: 8px 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .arch-box {
+    padding: 10px 16px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    border-radius: 3px;
+    min-width: 100px;
+  }
+  .arch-box.intl { background: var(--ft-dark); color: var(--ft-pink); }
+  .arch-box.utility { background: var(--ft-claret); color: white; font-size: 14px; min-width: 100%; }
+  .arch-box.compliance { background: var(--ft-mandarin); color: white; }
+  .arch-box.foreign-bank { background: var(--ft-oxford); color: white; }
+  .arch-box.domestic { background: var(--ft-wheat); color: var(--ft-dark); border: 1px solid var(--ft-grey-mid); }
+  .arch-box.end-user { background: var(--ft-grey-light); color: var(--ft-dark); border: 1px solid var(--ft-grey-mid); }
+  .arch-arrow {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+    margin-left: 140px;
+  }
+  .arch-arrow span {
+    font-size: 18px;
+    color: var(--ft-grey);
+    line-height: 1;
+  }
+  .arch-legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .arch-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 11px;
+    color: var(--ft-grey);
+  }
+  .arch-legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+  }
+
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .top-bar { display: none; }
+    .container, .container-wide { max-width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .article-title { font-size: 30px; }
+    .stat-row { flex-direction: column; }
+    .risk-grid { grid-template-columns: 1fr; }
+    table.heatmap { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span>Confidential &mdash; Working Draft</span>
+</div>
+
+<div class="masthead">
+</div>
+
+<!-- Article Header -->
+<div class="container">
+  <div class="article-header">
+    <div class="article-topic">Syria Payments Architecture</div>
+    <h1 class="article-title">Reconnecting Syria: A Payment Flow Analysis and Solution Architecture for Cross-Border Financial Reintegration</h1>
+    <p class="article-standfirst">The question facing CBS is not simply "how do we get access to dollars" but rather which flows matter most, what infrastructure each requires, and how to sequence solutions that do not repeat Iraq's mistakes.</p>
+    <div class="article-meta">
+      <strong>Prepared for</strong> Central Bank of Syria &middot; Internal Working Document<br>
+      <strong>Date</strong> March 2026 &middot; <strong>Classification</strong> Draft for Discussion
+    </div>
+  </div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<div class="container">
+  <hr class="section-divider">
+  <span class="section-number">Executive Summary</span>
+  <h2>The Core Problem in Three Parts</h2>
+  <p class="section-subtitle">Syria's financial reintegration requires disaggregating "connectivity" into specific, solvable payment flows</p>
+
+  <div class="article-body">
+    <p>Syria's post-transition financial system faces a structural paradox. There is significant international willingness to support reconstruction, evidenced by over $14bn in announced Saudi and Qatari investment commitments in 2025 alone, yet the country lacks the most basic infrastructure to receive, process, and route financial flows. The banking sector is fragmented, undercapitalized, and until recently was entirely disconnected from global correspondent banking networks. Syria has only just regained direct access to SWIFT, and local banks remain unable to establish independent correspondent relationships.</p>
+
+    <p>The instinct, both within CBS and among international partners, has been to frame this as a single problem requiring a single solution. It is not. "Cross-border connectivity" is an umbrella covering at least seven distinct payment flows, each with different counterparties, risk profiles, volume expectations, and infrastructure requirements. A Visa/MasterCard network solves for retail. A utility bank solves for commercial trade. Neither addresses reconstruction grant disbursement. Treating them interchangeably leads to misallocated effort and solutions that look impressive in press releases but fail to address the flows that actually matter.</p>
+
+    <p>This assessment disaggregates Syria's expected balance of payments into individual flow categories, sizes each based on available data and regional benchmarks, maps each against a menu of feasible solutions, and produces a coverage matrix that allows CBS to prioritize sequencing based on impact and feasibility.</p>
+  </div>
+
+  <div class="callout-box">
+    <span class="callout-label">Central Thesis</span>
+    The dominant near-term flows are <strong>commercial imports</strong> (est. $3-5bn/yr) and <strong>reconstruction-related inflows</strong> (est. $6-10bn committed, largely in-kind or bilateral). These two categories alone likely represent 60-70% of total cross-border volume. The proposed utility bank structure addresses the first. The second may largely bypass the Syrian banking system entirely. Every other flow category, while politically visible, is an order of magnitude smaller and should not drive infrastructure design.
+  </div>
+</div>
+
+<!-- KEY FIGURES -->
+<div class="container-wide">
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-number">~$20bn</div>
+      <div class="stat-label">GDP (2023)</div>
+      <div class="stat-note">World Bank; GNI/capita $830</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">$14bn+</div>
+      <div class="stat-label">Announced Investment</div>
+      <div class="stat-note">Saudi $6.4bn + Qatar + UAE (2025)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">6.3m</div>
+      <div class="stat-label">Refugees Abroad</div>
+      <div class="stat-note">UNHCR; 1.5m returned by Dec 2025</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">0</div>
+      <div class="stat-label">Correspondent Relationships</div>
+      <div class="stat-note">Domestic private banks</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: THE IRAQ LESSON -->
+<div class="container">
+  <hr class="section-divider">
+  <span class="section-number">Section I</span>
+  <h2>What Iraq Got Wrong, and What Syria Cannot Afford to Repeat</h2>
+  <p class="section-subtitle">The Mazad, TBI, and the structural trap of half-measures</p>
+
+  <div class="article-body">
+    <p>Iraq's post-2003 financial reconstruction follows a path that now serves as both a playbook and a cautionary tale. The Coalition Provisional Authority brought in JP Morgan to establish the Trade Bank of Iraq (TBI) in July 2003. A consortium of 13 international banks, including Standard Chartered, ANZ, and National Bank of Kuwait, helped stand up the operation, which was processing letters of credit within three months of establishment. TBI became the sole reliable channel for international trade settlement, processing virtually all dollar-denominated commercial flows. Its paid-up capital grew from $5m at inception to $3bn by 2020.</p>
+
+    <p>In parallel, the Central Bank of Iraq established the "Mazad" (dollar auction), a mechanism that allowed private banks, most of which had been licensed rapidly and with minimal scrutiny, to access dollar liquidity through the CBI. The Mazad operated for roughly 15 years (c.2005-2022) and became one of the most corruption-prone vehicles in the Iraqi economy. Fraudulent transaction documentation, political lobbying for quota allocation, and weak compliance controls turned what was intended as a transitional mechanism into a structural dependency.</p>
+
+    <p>When the US Treasury effectively shut the Mazad down in 2022, requiring all transfers to be processed through a CBI platform in cooperation with the Federal Reserve, Iraqi private banks found themselves entirely cut off from dollar access. Only TBI and foreign-owned banks (QNB, Capital Bank, Jordan Kuwait Bank) retained correspondent relationships. The result is a two-tier banking system. Iraqi-owned private banks are locked out of international flows, have never developed the compliance or operational capabilities to qualify for correspondent relationships, and serve an increasingly marginal role. Meanwhile, TBI, despite being poorly governed, remains systemically indispensable, a single point of failure that itself faces periodic scrutiny.</p>
+
+    <p>Iraq is now engaged in a comprehensive banking sector restructuring. Oliver Wyman has been contracted by the CBI for a two-to-three-year project to assess private banks and recommend exit, compliance, or merger. Ernst & Young is restructuring six state-owned banks. This is the multi-year remediation that follows from the original design failure.</p>
+  </div>
+
+  <div class="hypothesis-box">
+    <span class="hyp-label">Key Structural Lessons for Syria</span>
+    <p><strong>1. Do not create a dominant government bank that becomes too important to discipline.</strong> TBI's monopoly position made it impossible to hold accountable. Any Syrian equivalent must be designed as a utility, not a competitor.</p>
+    <p><strong>2. Do not license banks you intend to exclude.</strong> Iraq licensed dozens of private banks that were never given the support or incentives to develop real capabilities, then cut them off. Syria should build a pathway where domestic banks either develop or exit.</p>
+    <p><strong>3. Do not put the central bank in a commercial intermediation role.</strong> The Mazad forced CBI into transaction-level compliance decisions that are inherently political. CBS must avoid replicating this.</p>
+    <p><strong>4. Combine, do not separate, the utility and the access mechanism.</strong> Iraq ran TBI and the Mazad as parallel structures that eventually conflicted. The proposed Syrian model merges them into a single, non-profit, bank-owned utility.</p>
+  </div>
+
+  <!-- Iraq vs Syria Comparison -->
+  <div class="compare-table-wrap">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Design Dimension</th>
+          <th>Iraq (What Happened)</th>
+          <th>Syria (Proposed Model)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Trade finance vehicle</td>
+          <td>TBI: government-owned, commercial bank with monopoly on LCs. Became too big to fail and too important to discipline. $3bn capital by 2020.</td>
+          <td>Non-profit utility, bank-owned with CBS observer rights. Explicitly not a competitor. Designed to shrink as banks develop direct relationships.</td>
+        </tr>
+        <tr>
+          <td>FX access mechanism</td>
+          <td>Mazad (dollar auction): centralized through CBI, politically vulnerable, ran for 15 years, became a corruption vehicle. Shut down in 2022.</td>
+          <td>Merged into the utility. Compliance-checked by international operator (JP Morgan type), not by CBS. No political allocation of FX quota.</td>
+        </tr>
+        <tr>
+          <td>Private bank role</td>
+          <td>Licensed rapidly, never developed capabilities, permanently excluded from dollar access after 2022. Now facing forced restructuring.</td>
+          <td>Banks act as agents from day one. Transaction quality builds track record toward direct correspondent relationships. Develop-or-exit pathway built in.</td>
+        </tr>
+        <tr>
+          <td>Central bank role</td>
+          <td>CBI placed in commercial intermediation role through Mazad. Forced into transaction-level compliance decisions. Politically exposed.</td>
+          <td>CBS retains regulatory oversight only. No commercial intermediation. Utility handles transaction processing. CBS sets policy, not individual approvals.</td>
+        </tr>
+        <tr>
+          <td>Compliance layer</td>
+          <td>Weak and politicized. K2 brought in after-the-fact for remediation. Fraudulent transactions endemic.</td>
+          <td>K2-type compliance embedded from day one as part of utility design. Paid for by participating banks through transaction fees.</td>
+        </tr>
+        <tr>
+          <td>Ownership / sunset</td>
+          <td>TBI is permanent, government-owned, with no exit strategy. Still Iraq's dominant trade bank 22 years later.</td>
+          <td>Non-profit, bank-owned. Trade facilitation role designed to diminish. Permanent role is as payment infrastructure operator (clearing, settlement, regtech).</td>
+        </tr>
+        <tr>
+          <td>Time to remediation</td>
+          <td>22 years and counting. OW, EY, KPMG now contracted for structural overhaul. Still no independent correspondent banking for Iraqi private banks.</td>
+          <td>Bank resolution framework initiated at month 12, concurrent with utility scaling. Target: first direct correspondent relationships by month 24-36.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 2: FLOW ANALYSIS -->
+<div class="container">
+  <hr class="section-divider">
+  <span class="section-number">Section II</span>
+  <h2>Syria's Payment Flows: A Disaggregated View</h2>
+  <p class="section-subtitle">Seven flow categories, each requiring different infrastructure, urgency, and institutional maturity</p>
+
+  <div class="article-body">
+    <p>The single greatest risk in designing Syria's payment architecture is treating "cross-border connectivity" as a monolith. The flows expected over the next 12-24 months vary dramatically in direction (inbound vs. outbound), counterparty type (sovereign, institutional, corporate, retail), volume, urgency, and the infrastructure they require. Conflating them leads to solutions that are either overengineered for small flows or inadequate for the ones that matter.</p>
+
+    <p>We identify seven primary flow categories. The table below presents each with a directional estimate of near-term volume, the beneficiary or counterparty on the Syrian side, the urgency level, and the degree to which existing or proposed infrastructure can address it.</p>
+  </div>
+
+  <!-- Estimate Methodology -->
+  <div class="method-box">
+    <span class="method-label">Estimate Methodology: How We Sized Each Flow</span>
+    <div class="method-row">
+      <div class="method-flow">1. Commercial Imports</div>
+      <div class="method-basis">Syria's total imports in 2023 were approximately <em>&euro;3.2bn</em> (Syrian Ministry of Economy). The 2024 trade deficit was <em>$2.6bn</em> (World's Top Exports), with exports of only ~$820m. Post-sanctions, with trade liberalization driving a <em>60% increase in Turkish imports alone</em> (Wikipedia/Economy of Syria), and pent-up demand across consumer goods, machinery, and construction materials for reconstruction, we project $3-5bn as the 2026-2028 import range. The upper bound assumes reconstruction-driven demand materializes.</div>
+    </div>
+    <div class="method-row">
+      <div class="method-flow">2. Reconstruction</div>
+      <div class="method-basis">Not an estimate but a tally of announced commitments. Saudi Arabia signed <em>$6.4bn in deals across 47 agreements</em> (July 2025 Damascus forum). Qatar committed <em>$7bn in power infrastructure</em> plus $1.5bn for Damascus Gate media hub. UAE signed <em>$800m for Tartus port</em> with DP World. Total reconstruction cost estimated at <em>$250-400bn</em> (UNDP). Key caveat: most of these flows are structured as bilateral procurement (Saudi/Qatari contractors paid by their governments to build in Syria), meaning dollars may never enter the Syrian banking system.</div>
+    </div>
+    <div class="method-row">
+      <div class="method-flow">3. Diaspora Capital</div>
+      <div class="method-basis"><em>6.3 million Syrian refugees</em> abroad (UNHCR 2024), with an estimated 1.5m returned by end of 2025 (CBS Governor Husrieh, December 2025). The $4-6bn pool is a widely cited estimate within GCC advisory circles for offshore Syrian capital that could be repatriated under the right conditions. It is inherently speculative and entirely contingent on deposit protection and capital controls clarity.</div>
+    </div>
+    <div class="method-row">
+      <div class="method-flow">4. Remittances</div>
+      <div class="method-basis">Pre-war formal remittances were <em>$1.4bn</em> (World Bank, 2010) representing 3.5% of GDP. During conflict, formal estimates dropped to ~$1bn annually (Middle East Council on Global Affairs), though some academic estimates place total flows including informal channels as high as <em>$8.5bn, or 30.6% of GDP</em> (IHSA/El Meehy, 2017 figures). Trading Economics recorded <em>$2.16bn in 2020</em>. With the diaspora larger than pre-war and formalization of channels, $1-3bn is the projected range.</div>
+    </div>
+    <div class="method-row">
+      <div class="method-flow">5. FDI</div>
+      <div class="method-basis">Derived from announced investment pipeline minus in-kind reconstruction. The $6.4bn Saudi package includes real estate, telecom, and financial sector investments that would represent actual capital inflows. Discounting for execution risk (historically, ~20-30% of announced MoUs materialize in MENA), FDI in the $0.5-1.5bn range annually is the working assumption.</div>
+    </div>
+    <div class="method-row">
+      <div class="method-flow">6. SME Procurement</div>
+      <div class="method-basis">Estimated as a subset of commercial imports, specifically the portion routed through online platforms (Alibaba, trade marketplaces, Facebook/Instagram commerce). Benchmarked against Iraq's card-based SME purchasing patterns. Conservative estimate given current infrastructure constraints.</div>
+    </div>
+    <div class="method-row">
+      <div class="method-flow">7. Tourism</div>
+      <div class="method-basis">Pre-war Syria received 8.5m tourists (2010). Current inbound tourism is primarily diaspora and religious visitors. Syria's tourism revenue was estimated at <em>$78m</em> (Trading Economics, latest available). The $100-300m range assumes gradual recovery driven by diaspora visits, religious tourism, and early-stage Gulf tourism interest, consistent with the Saudi investment in tourism infrastructure.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Flow Table -->
+<div class="container-wide">
+  <div class="flow-table-wrap">
+    <table class="flow-table">
+      <thead>
+        <tr>
+          <th>Flow Category</th>
+          <th>Direction</th>
+          <th>Est. Size (yr)</th>
+          <th>Syrian Beneficiary</th>
+          <th>Priority</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Commercial Imports</strong></td>
+          <td><span class="flow-tag outbound">Outbound</span></td>
+          <td>$3-5bn <span class="size-bar" style="width:100px"></span></td>
+          <td>Private sector, SMEs, traders</td>
+          <td><span class="priority-dot critical"></span> Critical</td>
+          <td>The dominant near-term flow. Raw materials, consumer goods, machinery. Currently routed through informal channels (hawala, Lebanon, Turkey). This is what the utility bank primarily solves for.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Reconstruction (in-kind)</strong></td>
+          <td><span class="flow-tag inbound">Inbound</span></td>
+          <td>$6-10bn committed</td>
+          <td>Government / line ministries</td>
+          <td><span class="priority-dot critical"></span> Critical</td>
+          <td>Saudi ($6.4bn signed), Qatar ($7bn+ power/media), UAE ($800m port). Largely bilateral procurement where dollars may never touch Syrian banks. Separate governance challenge from the banking connectivity question.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Diaspora Repatriation</strong></td>
+          <td><span class="flow-tag inbound">Inbound</span></td>
+          <td>$1-3bn (potential)</td>
+          <td>Individuals, family businesses</td>
+          <td><span class="priority-dot high"></span> High</td>
+          <td>$4-6bn estimated offshore pool. Highly contingent on deposit protection, capital controls clarity, political stability. Not a near-term flow, but highest transformative potential for the banking sector.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Remittances</strong></td>
+          <td><span class="flow-tag inbound">Inbound</span></td>
+          <td>$1-3bn</td>
+          <td>Households</td>
+          <td><span class="priority-dot high"></span> High</td>
+          <td>Pre-war formal flows were $1.4bn (2010). Currently flowing through hawala and informal channels. Formalizing requires MTO licensing and fintech corridors, not the utility bank.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Foreign Direct Investment</strong></td>
+          <td><span class="flow-tag inbound">Inbound</span></td>
+          <td>$0.5-1.5bn</td>
+          <td>Corporates, JVs, project vehicles</td>
+          <td><span class="priority-dot medium"></span> Medium</td>
+          <td>Real estate, telecom, agriculture. Contingent on investment law clarity and sanctions posture. Requires full correspondent banking, not a quick-win target. Execution rate on announced MoUs historically 20-30% in MENA.</td>
+        </tr>
+        <tr>
+          <td><strong>6. SME Cross-Border Procurement</strong></td>
+          <td><span class="flow-tag outbound">Outbound</span></td>
+          <td>$200-500m</td>
+          <td>SMEs, micro-traders</td>
+          <td><span class="priority-dot medium"></span> Medium</td>
+          <td>Online procurement (Alibaba, trade platforms). This is where restricted Visa/MasterCard issuing with whitelisted merchants could play a role. Small but politically visible.</td>
+        </tr>
+        <tr>
+          <td><strong>7. Tourism (inbound + outbound)</strong></td>
+          <td><span class="flow-tag domestic">Both</span></td>
+          <td>$100-300m</td>
+          <td>Merchants, travelers</td>
+          <td><span class="priority-dot low"></span> Lower</td>
+          <td>Inbound religious/diaspora tourism meaningful. Outbound tourism is a capital leakage risk. Card network acceptance is the relevant infrastructure. Not a priority driver.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Flow Diagram -->
+  <div class="flow-diagram">
+    <div class="flow-diagram-title">Exhibit: Syria Cross-Border Flows, Proportional View (Estimated Annual, 2026-2028)</div>
+    <div style="display:flex; gap:40px; align-items:flex-start;">
+      <!-- Inbound -->
+      <div style="flex:1;">
+        <div class="flow-col-header inbound-h">Inbound Flows</div>
+        <div class="flow-bar">
+          <div class="flow-bar-label">Reconstruction</div>
+          <div class="flow-bar-fill bypass-fill" style="width:200px;">$6-10bn</div>
+        </div>
+        <div style="margin-left:128px; margin-bottom:10px;"><span class="flow-bar-note">Largely bypasses banking system (bilateral procurement)</span></div>
+        <div class="flow-bar">
+          <div class="flow-bar-label">Remittances</div>
+          <div class="flow-bar-fill inbound-fill" style="width:120px;">$1-3bn</div>
+        </div>
+        <div class="flow-bar">
+          <div class="flow-bar-label">Diaspora capital</div>
+          <div class="flow-bar-fill inbound-fill" style="width:110px; opacity:0.5;">$1-3bn</div>
+        </div>
+        <div style="margin-left:128px; margin-bottom:10px;"><span class="flow-bar-note">Contingent on deposit protections. Not near-term.</span></div>
+        <div class="flow-bar">
+          <div class="flow-bar-label">FDI</div>
+          <div class="flow-bar-fill inbound-fill" style="width:60px;">$0.5-1.5bn</div>
+        </div>
+        <div class="flow-bar">
+          <div class="flow-bar-label">Tourism (in)</div>
+          <div class="flow-bar-fill inbound-fill" style="width:25px;font-size:10px;"></div>
+          <span style="font-size:11px;color:var(--ft-grey);">$50-150m</span>
+        </div>
+      </div>
+      <!-- Outbound -->
+      <div style="flex:1;">
+        <div class="flow-col-header outbound-h">Outbound Flows</div>
+        <div class="flow-bar">
+          <div class="flow-bar-fill outbound-fill" style="width:200px;">$3-5bn</div>
+          <div class="flow-bar-label left-align">Commercial imports</div>
+        </div>
+        <div style="margin-bottom:10px;"><span class="flow-bar-note">The dominant flow. What the utility bank primarily solves.</span></div>
+        <div class="flow-bar">
+          <div class="flow-bar-fill outbound-fill" style="width:50px;font-size:10px;"></div>
+          <div class="flow-bar-label left-align">SME procurement</div>
+          <span style="font-size:11px;color:var(--ft-grey);">$200-500m</span>
+        </div>
+        <div class="flow-bar">
+          <div class="flow-bar-fill outbound-fill" style="width:25px;font-size:10px;"></div>
+          <div class="flow-bar-label left-align">Tourism (out)</div>
+          <span style="font-size:11px;color:var(--ft-grey);">$50-150m</span>
+        </div>
+        <div style="margin-top:20px; padding:12px 16px; background:#FDDEDE; border-left:3px solid var(--ft-crimson); font-family:'Source Sans 3',sans-serif; font-size:12px; color:#A00;">
+          <strong style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Capital flight risk</strong>
+          Every outbound channel is a potential FX leakage vector. Card networks and unrestricted transfers must be throttled against CBS FX position.
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:20px; font-family:'Source Sans 3',sans-serif; font-size:12px; color:var(--ft-grey);">
+      <span style="display:inline-block;width:14px;height:14px;background:var(--ft-jade);vertical-align:middle;border-radius:2px;margin-right:4px;"></span> Flows through banking system &nbsp;&nbsp;
+      <span style="display:inline-block;width:14px;height:14px;background:var(--ft-grey-mid);vertical-align:middle;border-radius:2px;margin-right:4px;"></span> May bypass banking system &nbsp;&nbsp;
+      <span style="display:inline-block;width:14px;height:14px;background:var(--ft-jade);opacity:0.5;vertical-align:middle;border-radius:2px;margin-right:4px;"></span> Contingent / uncertain
+    </div>
+  </div>
+</div>
+
+<!-- Analytical commentary -->
+<div class="container">
+  <div class="article-body">
+
+    <h3>What the sizing tells us</h3>
+    <p>Commercial imports dwarf everything else in the near term. This is unsurprising: Syria's GDP has contracted by over 50% since 2010, domestic production capacity is gutted, and the country must import most consumer goods, building materials, fuel, and agricultural inputs. The businesses doing this importing are the ones most urgently locked out of formal banking channels. Any solution architecture that does not prioritize this flow is solving for the margins.</p>
+
+    <p>Reconstruction inflows are large in headline terms but structurally different. The $6.4bn Saudi package and $7bn+ in Qatari commitments are structured predominantly as bilateral procurement: a Saudi contractor building Syrian infrastructure, paid by the Saudi government. The CBS needs visibility and coordination mechanisms for these flows, but the utility bank is not the right vehicle. This is a public financial management and development fund governance question. The distinction matters: the "billions coming in" narrative may overstate the benefit to the Syrian banking system if most of this money never touches a Syrian bank account.</p>
+
+    <p>Diaspora capital is the wild card. The estimated $4-6bn sitting offshore represents the single most transformative potential inflow for the Syrian banking system, and the return of an estimated 1.5 million refugees by end of 2025 suggests real momentum. But translating physical return into financial repatriation requires credible deposit protection, transparent capital controls, and institutional trust that will take years to build. This flow should inform medium-term architecture but must not drive near-term design.</p>
+
+    <p>Remittances are larger than commonly assumed. Even during the conflict, with sanctions in place and formal channels closed, an estimated $1bn+ annually was flowing through hawala networks. Some academic estimates place the real figure several times higher. With 6+ million Syrians abroad and formal channels reopening, the upside is significant, but capturing it requires a different set of solutions (MTO licensing, fintech corridors, competitive exchange rates) than the trade finance utility.</p>
+  </div>
+
+  <div class="callout-box">
+    <span class="callout-label">Monetary Policy Constraint</span>
+    Any solution that facilitates outbound flows must be assessed against the CBS's capacity to manage FX reserves and the exchange rate. The Syrian pound traded at SYP 47/$ before 2011 and plunged past SYP 3,000/$ during the conflict. Syria cannot afford uncontrolled capital outflows. This means the Visa/MasterCard merchant-acquiring play, while appealing, carries real risk if it becomes an unthrottled channel for capital flight. Merchant whitelisting, transaction limits, and FX-position monitoring by the issuing bank are non-negotiable design requirements.
+  </div>
+
+  <div class="callout-box">
+    <span class="callout-label">Context: Sanctions & SWIFT</span>
+    The EU lifted all sanctions on Syria in May 2025. The US ended its Syria Sanctions Program on July 1, 2025, though the Caesar Act remains technically in effect under temporary waivers. CBS Governor Husrieh confirmed in late 2025 that Syria has regained direct access to SWIFT and local banks are conducting direct and indirect financial transfers for the first time since 2011. This dramatically changes the feasibility landscape for every solution proposed below.
+  </div>
+</div>
+
+<!-- SECTION 3: SOLUTION ARCHITECTURE -->
+<div class="container">
+  <hr class="section-divider">
+  <span class="section-number">Section III</span>
+  <h2>Solution Architecture: Six Mechanisms, Each Fit for Purpose</h2>
+  <p class="section-subtitle">Matching infrastructure to flows, not the other way around</p>
+
+  <div class="article-body">
+
+    <h3>Solution A: The Utility Bank (Mazad-like, Non-Profit)</h3>
+    <p>This is the centrepiece. A non-profit, bank-owned utility that performs the correspondent banking function domestically, allowing Syrian private banks to submit trade finance transactions that are compliance-checked, processed, and settled through a trusted international operator (JP Morgan, Standard Chartered, or equivalent). The utility is not a competitor to the banks. It is the manifold through which they all connect to the global system.</p>
+
+    <p>The critical design feature is that Syrian banks act as agents, bringing commercial transactions to the utility for execution. This creates a natural development pathway: banks that consistently submit clean, well-documented transactions build track records that can eventually support direct correspondent relationships. Banks that do not, exit. The utility is explicitly temporary in its trade-facilitation role but permanent as payment infrastructure, eventually housing domestic payment schemes, clearing, and settlement.</p>
+
+    <p>Financing should come from a combination of setup capital (potentially from QCB, QFD, or another state-linked lender) repaid through transaction fees charged to participating banks. The entity must be structured as a non-profit with CBS board observer rights to prevent capture while maintaining central bank oversight without commercial entanglement.</p>
+
+    <p><strong>Primary flows addressed:</strong> commercial imports, some FDI settlement, nesting enablement.</p>
+
+    <!-- Utility Bank Architecture Diagram -->
+    <div class="arch-diagram">
+      <div class="arch-title">Exhibit: Proposed Utility Bank Architecture</div>
+      <div class="arch-layers">
+        <div class="arch-layer">
+          <div class="arch-layer-label">Global System</div>
+          <div class="arch-layer-content">
+            <div class="arch-box intl">JP Morgan</div>
+            <div class="arch-box intl">Standard Chartered</div>
+            <div class="arch-box intl">Citi</div>
+            <div class="arch-box intl">SWIFT Network</div>
+          </div>
+        </div>
+        <div class="arch-arrow"><span>&#9660; &nbsp; Correspondent relationship &nbsp; &#9660;</span></div>
+        <div class="arch-layer">
+          <div class="arch-layer-label">Utility Layer</div>
+          <div class="arch-layer-content">
+            <div class="arch-box utility">
+              Syrian Payment Utility (Non-Profit)<br>
+              <span style="font-size:11px;font-weight:400;opacity:0.85;">International operator-managed &middot; Bank-owned &middot; CBS observer &middot; Transaction fee-funded</span>
+            </div>
+          </div>
+        </div>
+        <div class="arch-arrow"><span>&#9660; &nbsp; Compliance check + settlement &nbsp; &#9660;</span></div>
+        <div class="arch-layer">
+          <div class="arch-layer-label">Compliance</div>
+          <div class="arch-layer-content">
+            <div class="arch-box compliance">K2-type Audit Overlay</div>
+            <div class="arch-box compliance">AML/CFT Screening</div>
+            <div class="arch-box compliance">Sanctions Watchlist</div>
+          </div>
+        </div>
+        <div class="arch-arrow"><span>&#9660; &nbsp; Pre-screened transactions &nbsp; &#9660;</span></div>
+        <div class="arch-layer">
+          <div class="arch-layer-label">Banking Tier</div>
+          <div class="arch-layer-content">
+            <div class="arch-box foreign-bank">QNB Syria</div>
+            <div class="arch-box foreign-bank">Byblos Syria</div>
+            <div class="arch-box domestic">Syrian Bank A</div>
+            <div class="arch-box domestic">Syrian Bank B</div>
+            <div class="arch-box domestic">Syrian Bank C</div>
+          </div>
+        </div>
+        <div class="arch-arrow"><span>&#9660; &nbsp; Agent function &nbsp; &#9660;</span></div>
+        <div class="arch-layer">
+          <div class="arch-layer-label">End Users</div>
+          <div class="arch-layer-content">
+            <div class="arch-box end-user">Importers</div>
+            <div class="arch-box end-user">Exporters</div>
+            <div class="arch-box end-user">SMEs</div>
+            <div class="arch-box end-user">Corporates</div>
+          </div>
+        </div>
+      </div>
+      <div class="arch-legend">
+        <div class="arch-legend-item"><div class="arch-legend-swatch" style="background:var(--ft-dark);"></div> International correspondents</div>
+        <div class="arch-legend-item"><div class="arch-legend-swatch" style="background:var(--ft-claret);"></div> Utility bank (new entity)</div>
+        <div class="arch-legend-item"><div class="arch-legend-swatch" style="background:var(--ft-mandarin);"></div> Compliance / audit overlay</div>
+        <div class="arch-legend-item"><div class="arch-legend-swatch" style="background:var(--ft-oxford);"></div> Foreign-owned banks (existing)</div>
+        <div class="arch-legend-item"><div class="arch-legend-swatch" style="background:var(--ft-wheat);border:1px solid var(--ft-grey-mid);"></div> Domestic banks (develop-or-exit)</div>
+      </div>
+      <div style="text-align:center; margin-top:16px; font-family:'Source Sans 3',sans-serif; font-size:12px; color:var(--ft-grey); font-style:italic;">
+        Key design principle: domestic banks are agents, not direct correspondents. Track record through utility builds pathway to independent relationships (months 24-36).
+      </div>
+    </div>
+
+    <h3>Solution B: Nested Banking Through Existing Foreign Branches</h3>
+    <p>QNB, Byblos, and other foreign-owned banks with Syrian presence already maintain international correspondent relationships. They have been allowing some commercial-like payments, albeit selectively and cautiously. The immediate opportunity is to formalize and expand nesting arrangements where Syrian domestic banks process transactions through these foreign branches as intermediaries.</p>
+
+    <p>The constraint is that foreign banks are risk-averse on nesting precisely because it creates compliance exposure. The utility bank can unlock this: if domestic bank transactions are pre-screened through the utility's compliance infrastructure, the foreign branches' risk calculus changes significantly. The utility becomes the trust layer that makes nesting viable at scale.</p>
+
+    <p><strong>Primary flows addressed:</strong> commercial imports (near-term stopgap), some outbound corporate payments.</p>
+
+    <h3>Solution C: Visa/MasterCard Network + Processor</h3>
+    <p>CBS has signed MoUs with both Visa and MasterCard. The question is not whether card networks are desirable, but what problem they actually solve in the Syrian context and whether that problem is urgent enough to warrant priority.</p>
+
+    <p>Card networks primarily serve retail payment flows: inbound tourist spending, outbound traveler purchases, domestic point-of-sale acceptance, and (with restrictions) SME online procurement. These are individually small flows. The aggregate is likely $300m-800m annually in the near term, a fraction of commercial import volume.</p>
+
+    <p>The pragmatic path is to license a regional processor (Areeba from Lebanon, Network International, or similar) as a BIN sponsor, allowing it to issue cards on behalf of Syrian banks without requiring each bank to obtain its own principal license (which none would currently qualify for). This gets cards into the market quickly while the underlying banking infrastructure matures.</p>
+
+    <p><strong>Primary flows addressed:</strong> tourism, SME cross-border retail, domestic payment acceptance.</p>
+    <p><strong>Key risk:</strong> Unthrottled outbound card spending becomes a capital flight channel.</p>
+
+    <h3>Solution D: Remittance Corridors (MTO Licensing)</h3>
+    <p>Formalizing remittance flows requires licensing money transfer operators (Western Union, Ria, regional players) and potentially enabling fintech-based corridors. This is a regulatory and licensing exercise more than an infrastructure one. The CBS needs a clear MTO framework, AML/CFT compliance requirements, and exchange rate policy that does not penalize formal channels relative to hawala.</p>
+
+    <p><strong>Primary flows addressed:</strong> diaspora remittances ($1-3bn/yr).</p>
+
+    <h3>Solution E: Development Fund Vehicle</h3>
+    <p>Reconstruction inflows, especially the large Gulf commitments, require a dedicated governance structure. This is not a banking solution. It is a public financial management mechanism: a development fund or reconstruction authority with transparent procurement rules, disbursement oversight, and reporting obligations. The CBS's role is limited to FX management of any dollar inflows that do pass through the domestic system.</p>
+
+    <p><strong>Primary flows addressed:</strong> reconstruction grants/in-kind.</p>
+
+    <h3>Solution F: Bank Resolution + Correspondent Banking Buildout</h3>
+    <p>The medium-term objective. A proper bank resolution framework that forces recapitalization or exit of non-viable institutions, combined with a structured pathway for the survivors to build compliance capabilities, obtain international ratings, and eventually establish direct correspondent relationships. This is a 3-5 year process. It is essential but cannot be the near-term answer.</p>
+
+    <p><strong>Primary flows addressed:</strong> all flows (long-term); unlocks diaspora capital and FDI at scale.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: HEAT MAP -->
+<div class="container">
+  <hr class="section-divider">
+  <span class="section-number">Section IV</span>
+  <h2>Coverage Matrix: Which Solutions Address Which Flows</h2>
+  <p class="section-subtitle">A heat map of solution-flow fit, weighted by estimated volume and urgency</p>
+
+  <div class="article-body">
+    <p>The matrix below maps each solution against each flow category. Cells indicate the degree of coverage: <strong style="color:white;background:var(--ft-oxford);padding:2px 6px;font-size:13px;">PRIMARY</strong> means the solution directly and fully addresses the flow. <strong style="background:var(--ft-teal-light);padding:2px 6px;font-size:13px;">PARTIAL</strong> means it contributes meaningfully but is not sufficient alone. <strong style="background:#F5F0EB;padding:2px 6px;font-size:13px;color:var(--ft-grey)">INDIRECT</strong> means there is a secondary or enabling effect. Empty cells indicate no meaningful coverage.</p>
+  </div>
+</div>
+
+<div class="container-wide">
+  <div class="heatmap-wrap">
+    <table class="heatmap">
+      <thead>
+        <tr>
+          <th>Flow \ Solution</th>
+          <th><div class="th-inner">A. Utility Bank<br><span class="phase-badge active">M3-14 Build &bull; M14+ Live</span></div></th>
+          <th><div class="th-inner">B. Nested Banking<br><span class="phase-badge active">M0-3 Immediate</span></div></th>
+          <th><div class="th-inner">C. Visa/MC + Processor<br><span class="phase-badge active">M10-14 Pilot</span></div></th>
+          <th><div class="th-inner">D. Remittance (MTO)<br><span class="phase-badge active">M3-10 Licensing</span></div></th>
+          <th><div class="th-inner">E. Dev Fund<br><span class="phase-badge not-sequenced">Outside Scope</span></div></th>
+          <th><div class="th-inner">F. Bank Resolution<br><span class="phase-badge active">M14-48 Structural</span></div></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Commercial Imports<br><small style="color:var(--ft-claret)">$3-5bn &middot; Critical</small></td>
+          <td class="heat-full">PRIMARY</td>
+          <td class="heat-partial">PARTIAL</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-indirect">INDIRECT</td>
+        </tr>
+        <tr>
+          <td>2. Reconstruction<br><small style="color:var(--ft-claret)">$6-10bn committed &middot; Critical</small></td>
+          <td class="heat-indirect">INDIRECT</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-full">PRIMARY</td>
+          <td class="heat-indirect">INDIRECT</td>
+        </tr>
+        <tr>
+          <td>3. Diaspora Capital<br><small style="color:var(--ft-mandarin)">$1-3bn &middot; High</small></td>
+          <td class="heat-indirect">INDIRECT</td>
+          <td class="heat-indirect">INDIRECT</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-full">PRIMARY</td>
+        </tr>
+        <tr>
+          <td>4. Remittances<br><small style="color:var(--ft-mandarin)">$1-3bn &middot; High</small></td>
+          <td class="heat-indirect">INDIRECT</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-partial">PARTIAL</td>
+          <td class="heat-full">PRIMARY</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-indirect">INDIRECT</td>
+        </tr>
+        <tr>
+          <td>5. FDI<br><small style="color:var(--ft-lemon)">$0.5-1.5bn &middot; Medium</small></td>
+          <td class="heat-partial">PARTIAL</td>
+          <td class="heat-partial">PARTIAL</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-partial">PARTIAL</td>
+          <td class="heat-full">PRIMARY</td>
+        </tr>
+        <tr>
+          <td>6. SME Procurement<br><small style="color:var(--ft-lemon)">$200-500m &middot; Medium</small></td>
+          <td class="heat-partial">PARTIAL</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-full">PRIMARY</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-indirect">INDIRECT</td>
+        </tr>
+        <tr>
+          <td>7. Tourism<br><small style="color:var(--ft-jade)">$100-300m &middot; Lower</small></td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-full">PRIMARY</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-none">&mdash;</td>
+          <td class="heat-indirect">INDIRECT</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="container">
+  <div class="article-body">
+    <h3>What the matrix reveals</h3>
+    <p><strong>The utility bank is necessary but not sufficient.</strong> It is the primary mechanism for the single largest flow (commercial imports) and provides enabling infrastructure for several others. But it does not address reconstruction governance, diaspora repatriation, or remittance formalization. Presenting it as a complete solution would be misleading.</p>
+
+    <p><strong>Visa/MasterCard addresses the bottom of the table, not the top.</strong> Card networks are the primary solution for flows 6 and 7, which together represent perhaps 5-8% of total cross-border volume. Their inclusion in the quick-win portfolio should be calibrated accordingly. The risk-reward is unfavorable if card issuance creates uncontrolled outflows that undermine CBS monetary policy objectives.</p>
+
+    <p><strong>Bank resolution is the only solution that touches everything.</strong> This is obvious but bears emphasis. The medium-term answer to nearly every flow is a functioning, credible banking sector. Every short-term mechanism should be designed to build toward this, not substitute for it.</p>
+
+    <p><strong>Reconstruction governance is a blind spot.</strong> The largest inbound flow category has no financial-sector solution because it does not require one. It requires a development fund framework, procurement transparency, and intergovernmental coordination. CBS should be clear-eyed that this is outside its remit and resist pressure to house reconstruction funds within the banking system prematurely.</p>
+
+    <p><strong>Remittances represent a hidden priority.</strong> At $1-3bn annually (and potentially much higher if informal flows are captured), remittances may rival or exceed commercial imports in total volume. Yet they require entirely different infrastructure: MTO licenses, mobile money rails, competitive FX pricing. The utility bank does not solve this. It deserves its own dedicated workstream.</p>
+  </div>
+</div>
+
+<!-- SECTION 5: SEQUENCING -->
+<div class="container">
+  <hr class="section-divider">
+  <span class="section-number">Section V</span>
+  <h2>Recommended Sequencing</h2>
+  <p class="section-subtitle">A phased approach that builds infrastructure cumulatively, supported by precedent from post-conflict banking reconstruction</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="tl-period">Months 0-3: Foundation</div>
+      <div class="tl-title">Expand nested banking + begin utility bank design</div>
+      <div class="tl-desc">Formalize nesting arrangements with QNB and other foreign branches to provide an immediate (if constrained) trade payment channel. This is a negotiation exercise with entities already in-country, not an infrastructure build. In parallel, initiate the utility bank design: legal structure, governance framework, operator selection criteria, financing mechanism. Commission a rapid balance-of-payments diagnostic to validate flow sizing. Issue the operator RFP by month 3.</div>
+      <div class="tl-benchmark">
+        <strong>Benchmark: Kosovo, 1999-2000</strong>
+        The Banking and Payments Authority of Kosovo (BPAK) was established in November 1999, just months after the war ended. ProCredit Bank (then Microenterprise Bank) was licensed as the first post-war bank in 2000, specifically to fill the commercial banking vacuum while the broader sector was being designed. Kosovo deliberately brought in foreign-owned banks to anchor the system, with foreign capital eventually reaching 90% of banking sector assets. The speed of BPAK's establishment, from mandate to operational within months, is the relevant precedent for CBS's design phase.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-period">Months 3-10: Build</div>
+      <div class="tl-title">Select operator, establish utility entity, license MTO corridors</div>
+      <div class="tl-desc">Select and contract the international operator for the utility bank. This phase is longer than TBI's because Syria lacks the unilateral procurement authority the CPA had in Iraq. The operator will need to conduct due diligence on the evolving legal framework, banking law, and FX regime. In parallel, establish the non-profit entity, begin onboarding participating banks, and build compliance infrastructure. Issue MTO licenses for formal remittance corridors. Initiate processor engagement for card networks.</div>
+      <div class="tl-benchmark">
+        <strong>Benchmark: Iraq TBI, 2003</strong>
+        TBI was established on July 17, 2003 and was issuing trade credits by late September, roughly three months from mandate to first transaction. However, the CPA had unilateral contracting authority and JP Morgan was pre-identified. Syria's operator selection will involve competitive procurement and more complex governance negotiation, adding 3-5 months. The TBI precedent remains relevant for the build phase once the operator is contracted: systems, staffing, and bank onboarding can move fast with the right partner.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-period">Months 10-14: Activate</div>
+      <div class="tl-title">Utility bank goes live + card issuing pilot</div>
+      <div class="tl-desc">First commercial trade transactions processed through the utility. K2-type compliance overlay active for the initial period, funded by participating banks through transaction fees. This is a controlled launch: limited number of participating banks, vetted transaction types, tight monitoring. In parallel, launch a restricted card network pilot with whitelisted merchants and strict per-transaction and monthly limits to mitigate capital flight risk. First MTO corridors (likely Germany, Turkey, Gulf) operational.</div>
+      <div class="tl-benchmark">
+        <strong>Benchmark: Nepal NCHL, 2008-2012</strong>
+        Nepal Clearing House Ltd. was established in December 2008 as a public limited company with equity participation from Nepal Rastra Bank (central bank), commercial banks, development banks, and finance companies. It operates multiple national payment systems as a bank-owned, centrally supervised utility. Financial inclusion grew from 61% in 2014 to 90% in 2022 on the back of this infrastructure. The ownership model (central bank + private bank equity, non-profit mandate, regulatory oversight) is directly applicable to the Syrian utility design.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-period">Months 14-30: Scale</div>
+      <div class="tl-title">Expand utility scope + design bank resolution framework</div>
+      <div class="tl-desc">Utility bank expands to full commercial trade volume and begins adding domestic payment clearing and settlement functions. Bank transaction data from the utility creates the first reliable performance dataset for the Syrian banking sector. Use this to initiate bank resolution framework design: assess capitalization, compliance capability, and viability of each licensed bank. Draft resolution legislation in coordination with the transitional government's legislative agenda. Strongest banks begin assembling correspondent banking applications. Diaspora engagement strategy launched, contingent on deposit protection framework progressing in parallel.</div>
+      <div class="tl-benchmark">
+        <strong>Benchmark: COMESA Regional Payment System (REPSS)</strong>
+        The COMESA Clearing House, originally established in 1984, was restructured to launch REPSS as a multilateral netting system for cross-border payments across 9 member states. The Trade and Development Bank provides a $500m trade finance facility through participating central banks. REPSS demonstrates how a utility model can scale from bilateral trade settlement to a full regional clearing and payment infrastructure, precisely the evolution path envisaged for the Syrian utility.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-period">Months 30-48: Transition</div>
+      <div class="tl-title">Bank resolution enacted, first direct correspondent relationships, utility pivots</div>
+      <div class="tl-desc">Bank resolution framework enacted, forcing recapitalization or orderly wind-down of non-viable institutions. The 1-2 strongest Syrian banks, with 18+ months of clean compliance data through the utility, apply for and obtain independent correspondent relationships. Utility bank's trade-facilitation role begins to contract as direct channels open. Utility pivots to its permanent role as national payment scheme operator, clearing house, and regtech service provider. The "TBI problem" is avoided because the utility was never a competitor and was designed from inception to diminish.</div>
+      <div class="tl-benchmark">
+        <strong>Benchmark: Iraq's Current Restructuring (2025-ongoing)</strong>
+        Iraq is now doing at year 22 what Syria has the opportunity to do at year 3. CBI has contracted Oliver Wyman to assess all private banks for exit, compliance, or merger. Ernst & Young is restructuring six state-owned banks. TBI itself has engaged K2i and KPMG. The lesson: bank resolution is inevitable. The question is whether you do it proactively as part of a planned transition, with data from the utility informing the process, or reactively after decades of accumulated failure.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: RISKS -->
+<div class="container">
+  <hr class="section-divider">
+  <span class="section-number">Section VI</span>
+  <h2>Key Risks and Design Constraints</h2>
+  <p class="section-subtitle">Structural risks that must be addressed in the solution design, not deferred</p>
+
+  <div class="risk-grid">
+    <div class="risk-card">
+      <div class="risk-label high-risk">High Risk</div>
+      <p><strong>Capital flight through card networks.</strong> Visa/MC issuance without robust controls creates an outbound channel that undermines monetary policy. Merchant whitelisting is necessary but may be insufficient if secondary markets develop for card-based outflows.</p>
+    </div>
+    <div class="risk-card">
+      <div class="risk-label high-risk">High Risk</div>
+      <p><strong>Utility bank operator incentives.</strong> The entity must be designed to shrink over time. If the operator's revenue depends on transaction volume, it has an incentive to maintain monopoly power. Non-profit structure and sunset provisions are essential but may not be sufficient.</p>
+    </div>
+    <div class="risk-card">
+      <div class="risk-label high-risk">High Risk</div>
+      <p><strong>Terror financing and sanctions compliance.</strong> As FDD and others have flagged, the Syrian government has integrated armed factions into its military that maintain ties to designated organizations. Any payment infrastructure must embed robust AML/CFT screening from day one, particularly given ongoing FATF scrutiny.</p>
+    </div>
+    <div class="risk-card">
+      <div class="risk-label med-risk">Medium Risk</div>
+      <p><strong>Reconstruction bypasses banking system.</strong> If the majority of Gulf funding moves as in-kind bilateral procurement, CBS gains neither FX reserves nor deposit growth. The "billions coming in" narrative may overstate the banking system benefit.</p>
+    </div>
+    <div class="risk-card">
+      <div class="risk-label med-risk">Medium Risk</div>
+      <p><strong>Domestic bank capability gap.</strong> Even with the utility as a compliance layer, participating banks need minimum operational standards to function as agents. The gap between current capability and this minimum may be larger than assumed.</p>
+    </div>
+    <div class="risk-card">
+      <div class="risk-label med-risk">Medium Risk</div>
+      <p><strong>Political fragmentation.</strong> The violence in Suwayda (July 2025), ongoing tensions with northeastern SDF-controlled areas, and Israeli airstrikes on Damascus all threaten the stability assumptions underlying any financial infrastructure buildout.</p>
+    </div>
+  </div>
+
+  <!-- Sources -->
+  <div class="sources-section">
+    <h3>Sources and References</h3>
+    <ol>
+      <li>World Bank, "Syria Macro Fiscal Assessment 2025," July 2025. GDP contraction of 1.5% in 2024, GNI per capita $830.</li>
+      <li>World Bank, Macro Poverty Outlook: Syria, 2025. GDP and poverty projections.</li>
+      <li>Arab News / Arab Weekly, "Saudi Arabia signs $6.4bn investment deals with Syria," July 24, 2025. 47 agreements across real estate, telecom, finance.</li>
+      <li>FDD, "The Saudi-Qatari Competition for Influence in Syria," September 2025. Qatar deals: $7bn power, $1.5bn Damascus Gate, $300m Ooredoo.</li>
+      <li>FDD, "Foreign Investment in Syria's Reconstruction Carries Terror Finance Risk," February 2026. Terror financing risks, MoU structures.</li>
+      <li>Al Jazeera, "Saudi Arabia says it will jointly fund Syria state salaries with Qatar," May 31, 2025.</li>
+      <li>POMEPS, "Financing Transition: Aid and the Challenge of Inclusive Economic Recovery in Syria," December 2025. $89m salary support, $250bn reconstruction estimate (UNDP).</li>
+      <li>Middle East Council on Global Affairs, "The Distant Anchor: How Diasporas Can Stabilize Fragile States," October 2025. $1bn annual remittance estimate.</li>
+      <li>IHSA / El Meehy, "Syrian Remittances: Diaspora, Sanctions and Livelihoods." $8.5bn estimate including informal channels (2017 figures).</li>
+      <li>Arab Reform Initiative, "The Syrian Diaspora, Old and New," 2020. Pre-war remittances of $2bn+ (2010).</li>
+      <li>Trading Economics. Syria GDP ($19.99bn, 2023), remittances ($2.16bn, 2020), tourism revenue ($78m).</li>
+      <li>World's Top Exports, "Syria's Top Exports 2024." Trade deficit of $2.6bn, exports of ~$820m.</li>
+      <li>Enab Baladi, "Syrian govt: 2023 witnessed increase in exports, decline in imports," January 2024. Total trade value exceeding &euro;3.2bn.</li>
+      <li>Wikipedia, "Economy of Syria" (updated February 2026). SWIFT reactivation, trade liberalization, Turkish import surge, sanctions timeline.</li>
+      <li>Welat TV / SANA, "World Bank Forecasts 1% Growth," July 2025. CBS Governor Husrieh on SWIFT access and 1.5m refugee returns.</li>
+      <li>IBBC / Trade Bank of Iraq profile. TBI establishment July 2003, JP Morgan consortium, $3bn capital by 2020.</li>
+      <li>MEED, "JP Morgan team bags Trade Bank of Iraq deal," August 2003. 13-bank consortium structure.</li>
+      <li>Iraq Business News / CBInsights. Iraq banking restructuring: OW contract with CBI, EY restructuring state banks, K2i/KPMG at TBI.</li>
+      <li>Wikipedia, "Banking in Kosovo." BPAK established November 1999, foreign capital 90% of banking assets.</li>
+      <li>ACI Worldwide / NCHL, Nepal Clearing House. Established December 2008, central bank + bank equity, financial inclusion 61% to 90%.</li>
+      <li>COMESA Clearing House. REPSS operational in 9 member states, TDB $500m trade finance facility.</li>
+      <li>New Lines Institute, "Why is Saudi Arabia Investing in Syria?", October 2025. $250-400bn reconstruction estimate.</li>
+      <li>GCC Business Watch, "Saudi Arabia and Syria Forge Stronger Economic Ties," August 2025. Bilateral trade SR900m in H1 2025, up 80% YoY.</li>
+      <li>UNHCR, Syrian refugee figures, 2024. 6+ million refugees abroad.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="container">
+  <div class="report-footer">
+  </div>
+</div>
+
+</body>
+</html>
